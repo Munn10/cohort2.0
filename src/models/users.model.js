@@ -18,6 +18,7 @@ const usersSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
+
     isVerified: {
       type: Boolean,
       default: false,
@@ -27,19 +28,16 @@ const usersSchema = new mongoose.Schema(
 );
 
 usersSchema.pre("save", async function () {
-  //   const user = this;
-
   if (!this.isModified("password")) return;
-
-  try {
-    this.password = await bcrypt.hash(this.password, 10);
-  } catch (error) {
-    return error;
-  }
+  this.password = await bcrypt.hash(this.password, 10);
 });
 
-usersSchema.methods.comparePassword = async function (candidatePassword) {
-  return await bcrypt.compare(candidatePassword, this.password);
+usersSchema.methods.comparePassword = async function (userPassword) {
+  try {
+    return await bcrypt.compare(userPassword, this.password);
+  } catch (err) {
+    console.error("Something went wrong", err);
+  }
 };
 
 const usersModel = mongoose.model("users", usersSchema);
